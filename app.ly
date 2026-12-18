@@ -1,8 +1,3 @@
-# 1. Instala apenas as bibliotecas do aplicativo
-!pip install -q streamlit yfinance pandas openpyxl
-
-# 2. Cria o arquivo do aplicativo com a interface estilizada (app_b3.py)
-codigo_app = """
 import streamlit as st
 import yfinance as yf
 import pandas as pd
@@ -10,7 +5,7 @@ import io
 
 st.set_page_config(page_title="Terminal Fundamentalista B3", page_icon="📈", layout="wide")
 
-st.markdown('''
+st.markdown("""
 <style>
     .header-box {
         background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
@@ -52,7 +47,7 @@ st.markdown('''
     .kpi-value { font-size: 24px; font-weight: 700; color: #f8fafc; }
     .kpi-nd { font-size: 22px; font-weight: 600; color: #64748b; }
 </style>
-''', unsafe_allow_html=True)
+""", unsafe_allow_html=True)
 
 def fmt_br(valor, prefixo="", sufixo="", casas=2):
     if valor is None or pd.isna(valor):
@@ -68,15 +63,15 @@ def fmt_percentual(valor, ja_em_percentual=False):
 
 def render_card(coluna, titulo, valor_formatado):
     classe_valor = "kpi-nd" if valor_formatado == "N/D" else "kpi-value"
-    coluna.markdown(f'''
+    coluna.markdown(f"""
         <div class="kpi-card">
             <div class="kpi-label">{titulo}</div>
             <div class="{classe_valor}">{valor_formatado}</div>
         </div>
-    ''', unsafe_allow_html=True)
+    """, unsafe_allow_html=True)
 
 with st.sidebar:
-    st.header(" Buscar Ativo")
+    st.header("🔍 Buscar Ativo")
     if "ticker_selecionado" not in st.session_state:
         st.session_state.ticker_selecionado = "WEGE3"
 
@@ -115,7 +110,7 @@ else:
     setor = info.get("sector") or "Setor N/D"
     industria = info.get("industry") or "Indústria N/D"
 
-    st.markdown(f'''
+    st.markdown(f"""
         <div class="header-box">
             <div class="header-title">{nome_empresa} ({ticker_digitado.replace('.SA', '')})</div>
             <div class="header-sub">
@@ -123,7 +118,7 @@ else:
                 <span>{industria}</span>
             </div>
         </div>
-    ''', unsafe_allow_html=True)
+    """, unsafe_allow_html=True)
 
     pl = info.get("trailingPE")
     pvp = info.get("priceToBook")
@@ -143,24 +138,24 @@ else:
         graham = None
         potencial_graham = None
 
-    aba1, aba2, aba3 = st.tabs([" Indicadores Fundamentalistas", " Histórico de Preços", "📥 Tabela & Exportar Excel"])
+    aba1, aba2, aba3 = st.tabs(["📊 Indicadores Fundamentalistas", "📈 Histórico de Preços", "📥 Tabela & Exportar Excel"])
 
     with aba1:
-        st.subheader(" Cotação e Valor Intrínseco")
+        st.subheader("💰 Cotação e Valor Intrínseco")
         c1, c2, c3, c4 = st.columns(4)
         render_card(c1, "Cotação Atual", fmt_br(preco_atual, prefixo="R$ "))
         render_card(c2, "Preço Justo (Graham)", fmt_br(graham, prefixo="R$ "))
         render_card(c3, "Potencial vs Graham", fmt_percentual(potencial_graham, ja_em_percentual=True))
         render_card(c4, "Dividend Yield (12m)", fmt_percentual(dy))
 
-        st.subheader(" Múltiplos de Valuation")
+        st.subheader("📐 Múltiplos de Valuation")
         v1, v2, v3, v4 = st.columns(4)
         render_card(v1, "P/L (Preço / Lucro)", fmt_br(pl))
         render_card(v2, "P/VP (Preço / Valor Patr.)", fmt_br(pvp))
         render_card(v3, "EV / EBITDA", fmt_br(ev_ebitda))
         render_card(v4, "LPA (Lucro por Ação)", fmt_br(lpa, prefixo="R$ "))
 
-        st.subheader(" Rentabilidade e Estrutura")
+        st.subheader("🏦 Rentabilidade e Estrutura")
         r1, r2, r3, r4 = st.columns(4)
         render_card(r1, "ROE (Retorno s/ Patr.)", fmt_percentual(roe))
         render_card(r2, "ROA (Retorno s/ Ativos)", fmt_percentual(roa))
@@ -211,22 +206,3 @@ else:
             file_name=f"analise_{ticker_digitado}.xlsx",
             mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
         )
-"""
-
-with open("app_b3.py", "w", encoding="utf-8") as f:
-    f.write(codigo_app)
-
-# 3. Inicia o Streamlit e abre usando a janela nativa do próprio Google Colab
-import subprocess, time
-from google.colab import output
-
-subprocess.Popen([
-    "streamlit", "run", "app_b3.py",
-    "--server.port", "8501",
-    "--server.enableCORS", "false",
-    "--server.enableXsrfProtection", "false"
-])
-time.sleep(3)
-
-print(" Clique no link oficial do Google Colab abaixo para abrir seu painel:")
-output.serve_kernel_port_as_window(8501)
